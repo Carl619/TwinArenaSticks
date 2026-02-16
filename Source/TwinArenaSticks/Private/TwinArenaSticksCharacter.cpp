@@ -13,6 +13,8 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Projectiles/Player/ProjectileBase.h"
+#include "GameFramework/ProjectileMovementComponent.h"
 
 ATwinArenaSticksCharacter::ATwinArenaSticksCharacter()
 {
@@ -86,21 +88,38 @@ void ATwinArenaSticksCharacter::Look(const FInputActionValue& Value)
 
 void ATwinArenaSticksCharacter::Fire(const FInputActionValue& Value)
 {
-	// Aquí pondrás tu lógica de disparo (spawnear bala, Niagara, ApplyDamage...)
-	UE_LOG(LogTemp, Warning, TEXT("¡Shooting!"));
+	if (Value.Get<bool>())
+	{
+		if (GetWorld())
+		{
+			FVector SpawnLocation = GetActorLocation() + GetActorForwardVector() * 100.0f;
+			FRotator SpawnRotation = GetActorRotation();
+
+			AProjectileBase* Projectile = GetWorld()->SpawnActor<AProjectileBase>(
+				ProjectileClass,
+				SpawnLocation,
+				SpawnRotation
+			);
+
+			if (Projectile)
+			{
+				FVector ShootDirection = SpawnRotation.Vector();
+				Projectile->ProjectileMovement->Velocity = ShootDirection * 2000.0f;
+
+				UE_LOG(LogTemp, Warning, TEXT("Proyectil disparado en dir: %s"), *ShootDirection.ToString());
+			}
+		}
+	}
 }
 
 void ATwinArenaSticksCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
-	// Siempre llama primero a la versión del padre
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	// Aquí haces tus bindings de Enhanced Input
 	if (UEnhancedInputComponent* EnhancedInputComponent = CastChecked<UEnhancedInputComponent>(PlayerInputComponent))
 	{
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ATwinArenaSticksCharacter::Move);
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ATwinArenaSticksCharacter::Look);
 		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &ATwinArenaSticksCharacter::Fire);
-		// ... otros binds que necesites
 	}
 }

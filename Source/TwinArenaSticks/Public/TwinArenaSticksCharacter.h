@@ -31,7 +31,6 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	class UInputMappingContext* DefaultMappingContext;
 
-	// Las acciones individuales
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	class UInputAction* MoveAction;
 
@@ -41,9 +40,8 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	class UInputAction* FireAction;
 
-	// Opcional: sensibilidad del ratón (para Look)
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
-	float MouseSensitivity = 2.0f;
+	UPROPERTY(EditAnywhere, Category = "Projectile")
+	TSubclassOf<AProjectileBase> ProjectileClass;
 
 public:
 
@@ -67,6 +65,9 @@ public:
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
 	void Fire(const FInputActionValue& Value);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	float MouseSensitivity = 2.0f;
 
 };
 

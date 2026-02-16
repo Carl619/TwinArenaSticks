@@ -2,9 +2,9 @@
 
 
 #include "WaveManager.h"
-#include "TwinArenaSticksGameMode.h"  // GameMode
-#include "CharacterAI/EnemyPawn.h"                // Nuestro EnemyPawn
-//#include "AIControllerBase.h"         // Para Blackboard
+#include "TwinArenaSticksGameMode.h"  
+#include "CharacterAI/EnemyPawn.h"                
+//#include "AIControllerBase.h"         
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -19,7 +19,7 @@ AWaveManager::AWaveManager()
 void AWaveManager::BeginPlay()
 {
     Super::BeginPlay();
-    InitializeEnemyPool();  // Pre-spawn pool para perf
+    InitializeEnemyPool(); 
 }
 
 void AWaveManager::StartWaves(ATwinArenaSticksGameMode* InGameMode)
@@ -37,9 +37,8 @@ void AWaveManager::StartWaves(ATwinArenaSticksGameMode* InGameMode)
 void AWaveManager::NextWave()
 {
     CurrentWaveNum++;
-    if (CurrentWaveNum > 10) {  // GDD: 10 waves = Win
+    if (CurrentWaveNum > 10) { 
         UE_LOG(LogTemp, Warning, TEXT("WaveManager: All Waves Complete! WIN!"));
-        // Broadcast win event si quieres
         return;
     }
 
@@ -49,7 +48,6 @@ void AWaveManager::NextWave()
 
     UE_LOG(LogTemp, Warning, TEXT("WaveManager: Starting Wave %d"), CurrentWaveNum);
 
-    // Primera spawn delayed
     GetWorldTimerManager().SetTimer(SpawnDelayTimerHandle, this, &AWaveManager::SpawnWaveDelayed, 0.0f, false);
 }
 
@@ -63,9 +61,8 @@ void AWaveManager::SpawnWaveDelayed()
     FName RowName = FName(*FString::FromInt(CurrentWaveNum));
     if (const FWavesData* WaveData = WavesDataTable->FindRow<FWavesData>(RowName, TEXT("")))
     {
-        // Delay entre spawns
         float TotalSpawnTime = WaveData->NumEnemies * WaveData->DelayBetweenSpawns;
-        float FirstDelay = TotalSpawnTime * 0.1f;  // Staggered start
+        float FirstDelay = TotalSpawnTime * 0.1f; 
 
         GetWorldTimerManager().SetTimer(SpawnDelayTimerHandle, [this, WaveData]()
             {
@@ -158,15 +155,6 @@ FVector AWaveManager::GetRandomSpawnPoint() const
 
 void AWaveManager::SetEnemyDifficulty(AEnemyPawn* Enemy, int32 WaveNum)
 {
-    /*if (AAIControllerBase* AIController = Cast<AAIControllerBase>(Enemy->GetController()))
-    {
-        // Set Blackboard key para IA adaptativa (speed/HP scale)
-        UBlackboardComponent* BB = AIController->GetBlackboardComponent();
-        if (BB)
-        {
-            float DifficultyMultiplier = 1.0f + (WaveNum * 0.1f);  // +10% por wave
-            BB->SetValueAsFloat(TEXT("DifficultyMultiplier"), DifficultyMultiplier);
-        }
-    }*/
+    /**/
 }
 
